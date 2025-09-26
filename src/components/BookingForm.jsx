@@ -31,7 +31,7 @@ const BookingForm = ({ spaceId, spaceName }) => {
   const [message, setMessage] = useState({ type: '', content: '' });
   const [errors, setErrors] = useState({});
   
-  // NEW: States for overnight booking confirmation
+  // States for overnight booking confirmation
   const [showOvernightConfirm, setShowOvernightConfirm] = useState(false);
   const [pendingBooking, setPendingBooking] = useState(null);
 
@@ -99,7 +99,7 @@ const BookingForm = ({ spaceId, spaceName }) => {
   }, [space]);
 
   /**
-   * NEW: Check if booking is overnight and requires confirmation
+   * Check if booking is overnight and requires confirmation
    */
   const isOvernightBooking = (startTime, endTime) => {
     const startHour = parseInt(startTime.split(':')[0]);
@@ -108,7 +108,7 @@ const BookingForm = ({ spaceId, spaceName }) => {
   };
 
   /**
-   * UPDATED: Get booking description with clear day information
+   * Get booking description with clear day information
    * Real-world Features: Clear description of booking duration including multi-day scenarios
    */
   const getBookingDescription = (startTime, endTime, date) => {
@@ -244,7 +244,7 @@ const BookingForm = ({ spaceId, spaceName }) => {
       return;
     }
 
-    // NEW: Check if this is an overnight booking that needs confirmation
+    // Check if this is an overnight booking that needs confirmation
     if (is24_7 && isOvernightBooking(formData.startTime, formData.endTime) && !showOvernightConfirm) {
       const booking = {
         spaceId: parseInt(spaceId),
@@ -269,7 +269,7 @@ const BookingForm = ({ spaceId, spaceName }) => {
   };
 
   /**
-   * NEW: Process the actual booking after confirmation
+   *Process the actual booking after confirmation
    */
   const processBooking = async () => {
     if (isSubmitting) return;
