@@ -91,7 +91,7 @@
     "image": "image8.jpg",
     "description": "Warm study space for extended study sessions with affordable rates, free drinks, and flexible all-nighter promos.",
     "amenities": ["Free Drinks", "Printing Services", "Outside Food Allowed", "All-Nighter Promo", "Comfortable Seating"],
-    "hours": "8:00 AM - 5:00 AM",
+    "hours": "8:00 AM - 5:00 PM",
     "capacity": 50,
     "rating": 4.5
   },
@@ -103,7 +103,7 @@
     "image": "image9.jpg",
     "description": "Community-inspired lounge with collaborative spaces, promos for early birds and night owls, and packages for longer stays.",
     "amenities": ["Lockers", "Pantry Access", "Office Supplies", "Early Bird Promo", "Night Owl Promo"],
-    "hours": "9:00 AM - 6:00 AM",
+    "hours": "9:00 AM - 6:00 PM",
     "capacity": 75,
     "rating": 4.6
   },
@@ -115,7 +115,7 @@
     "image": "image10.jpg",
     "description": "An inclusive hub promoting productivity and community support, offering pet-friendly spaces and exclusive student discounts.",
     "amenities": ["VIP Desks", "Shared Desks", "Squad Rooms", "Napping Area", "Student Discounts"],
-    "hours": "9:00 AM - 12:00 AM",
+    "hours": "9:00 AM - 11:00 PM",
     "capacity": 80,
     "rating": 4.7
   }

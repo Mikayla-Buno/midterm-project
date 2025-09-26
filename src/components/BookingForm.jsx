@@ -4,7 +4,7 @@
  * - State and Props: Managing form data flow
  * - React Hooks: useState for form state management
  * - Global State Management: Auth and Booking contexts
- * - Real-world Features: Time validation, conflict checking, multi-day booking support, overnight confirmation
+ * - Real-world Features: Enhanced conflict checking, user double-booking prevention, overnight confirmation
  * - Code Quality: Clean, documented component structure
  */
 
@@ -108,6 +108,31 @@ const BookingForm = ({ spaceId, spaceName }) => {
   };
 
   /**
+   * Convert time to minutes for easier comparison
+   */
+  const timeToMinutes = (time) => {
+    const [hours, minutes] = time.split(':').map(Number);
+    return hours * 60 + minutes;
+  };
+
+  /**
+   * Check if two time ranges overlap
+   */
+  const timesOverlap = (start1, end1, start2, end2) => {
+    const start1Min = timeToMinutes(start1);
+    const end1Min = timeToMinutes(end1);
+    const start2Min = timeToMinutes(start2);
+    const end2Min = timeToMinutes(end2);
+
+    // Handle overnight bookings by adding 24 hours (1440 minutes) to end times that are smaller than start times
+    const adjustedEnd1 = end1Min < start1Min ? end1Min + 1440 : end1Min;
+    const adjustedEnd2 = end2Min < start2Min ? end2Min + 1440 : end2Min;
+
+    // Check for overlap: start1 < end2 && start2 < end1
+    return start1Min < adjustedEnd2 && start2Min < adjustedEnd1;
+  };
+
+  /**
    * Get booking description with clear day information
    * Real-world Features: Clear description of booking duration including multi-day scenarios
    */
@@ -165,20 +190,93 @@ const BookingForm = ({ spaceId, spaceName }) => {
   };
 
   /**
-   * Check for booking conflicts
+   * ENHANCED: Check for booking conflicts with detailed conflict detection
    * Real-world Features: Prevent double-booking validation with multi-day support
    */
-  const checkBookingConflict = (newBooking) => {
-    return bookings.some(booking => 
-      booking.spaceId === newBooking.spaceId &&
-      booking.date === newBooking.date &&
-      booking.userId !== user?.id && // Don't check against own bookings
-      (
-        (newBooking.startTime >= booking.startTime && newBooking.startTime < booking.endTime) ||
-        (newBooking.endTime > booking.startTime && newBooking.endTime <= booking.endTime) ||
-        (newBooking.startTime <= booking.startTime && newBooking.endTime >= booking.endTime)
-      )
-    );
+  const checkBookingConflicts = (newBooking) => {
+    if (!user) return { hasConflict: false };
+
+    const conflicts = {
+      sameSpaceConflicts: [],
+      userDoubleBookings: [],
+      exactDuplicates: []
+    };
+
+    bookings.forEach(existingBooking => {
+      // Skip if same booking (for updates) or different date
+      if (existingBooking.date !== newBooking.date) return;
+
+      // Check for exact duplicate bookings (same user, same space, same time)
+      if (existingBooking.spaceId === newBooking.spaceId && 
+          existingBooking.userId === newBooking.userId &&
+          existingBooking.startTime === newBooking.startTime &&
+          existingBooking.endTime === newBooking.endTime) {
+        conflicts.exactDuplicates.push(existingBooking);
+        return;
+      }
+
+      // Check if times overlap
+      const timesConflict = timesOverlap(
+        newBooking.startTime, 
+        newBooking.endTime,
+        existingBooking.startTime, 
+        existingBooking.endTime
+      );
+
+      if (timesConflict) {
+        // Same space conflict (space is already booked by someone else)
+        if (existingBooking.spaceId === newBooking.spaceId && 
+            existingBooking.userId !== user.id) {
+          conflicts.sameSpaceConflicts.push(existingBooking);
+        }
+
+        // User double-booking (user trying to be in two places at once)
+        if (existingBooking.userId === user.id && 
+            existingBooking.spaceId !== newBooking.spaceId) {
+          conflicts.userDoubleBookings.push(existingBooking);
+        }
+      }
+    });
+
+    return {
+      hasConflict: conflicts.sameSpaceConflicts.length > 0 || 
+                   conflicts.userDoubleBookings.length > 0 || 
+                   conflicts.exactDuplicates.length > 0,
+      ...conflicts
+    };
+  };
+
+  /**
+   * Generate conflict message based on conflict type
+   */
+  const getConflictMessage = (conflicts) => {
+    const messages = [];
+    
+    if (conflicts.exactDuplicates.length > 0) {
+      messages.push("⚠️ You already have an identical booking for this exact time and space.");
+    }
+    
+    if (conflicts.sameSpaceConflicts.length > 0) {
+      const conflict = conflicts.sameSpaceConflicts[0];
+      const conflictStartTime = timeOptions.find(t => t.value === conflict.startTime)?.label || conflict.startTime;
+      const conflictEndTime = timeOptions.find(t => t.value === conflict.endTime)?.label || conflict.endTime;
+      
+      messages.push(
+        `🚫 This space is already booked by ${conflict.userName} from ${conflictStartTime} to ${conflictEndTime}. Please choose a different time or date.`
+      );
+    }
+    
+    if (conflicts.userDoubleBookings.length > 0) {
+      const conflict = conflicts.userDoubleBookings[0];
+      const conflictStartTime = timeOptions.find(t => t.value === conflict.startTime)?.label || conflict.startTime;
+      const conflictEndTime = timeOptions.find(t => t.value === conflict.endTime)?.label || conflict.endTime;
+      
+      messages.push(
+        `📅 You already have a booking at "${conflict.spaceName}" from ${conflictStartTime} to ${conflictEndTime} on this date. You cannot be in two places at once! Please check your bookings and choose a different time.`
+      );
+    }
+
+    return messages.join('\n\n');
   };
 
   /**
@@ -222,7 +320,7 @@ const BookingForm = ({ spaceId, spaceName }) => {
   };
 
   /**
-   * UPDATED: Handle form submission with overnight confirmation
+   * UPDATED: Handle form submission with enhanced conflict checking and overnight confirmation
    * React Hooks: useState for managing submission state
    */
   const handleSubmit = async (e) => {
@@ -244,22 +342,35 @@ const BookingForm = ({ spaceId, spaceName }) => {
       return;
     }
 
+    // Create the booking object for conflict checking
+    const booking = {
+      spaceId: parseInt(spaceId),
+      spaceName,
+      userId: user.id,
+      userName: user.name,
+      date: formData.date,
+      startTime: formData.startTime,
+      endTime: formData.endTime,
+      duration: getBookingDuration(),
+      description: getBookingDescription(formData.startTime, formData.endTime, formData.date),
+      status: 'pending',
+      createdAt: new Date().toISOString()
+    };
+
+    // ENHANCED: Check for conflicts before proceeding
+    const conflictCheck = checkBookingConflicts(booking);
+    
+    if (conflictCheck.hasConflict) {
+      const conflictMessage = getConflictMessage(conflictCheck);
+      setMessage({ 
+        type: 'error', 
+        content: conflictMessage
+      });
+      return;
+    }
+
     // Check if this is an overnight booking that needs confirmation
     if (is24_7 && isOvernightBooking(formData.startTime, formData.endTime) && !showOvernightConfirm) {
-      const booking = {
-        spaceId: parseInt(spaceId),
-        spaceName,
-        userId: user.id,
-        userName: user.name,
-        date: formData.date,
-        startTime: formData.startTime,
-        endTime: formData.endTime,
-        duration: getBookingDuration(),
-        description: getBookingDescription(formData.startTime, formData.endTime, formData.date),
-        status: 'pending',
-        createdAt: new Date().toISOString()
-      };
-
       setPendingBooking(booking);
       setShowOvernightConfirm(true);
       return;
@@ -290,11 +401,14 @@ const BookingForm = ({ spaceId, spaceName }) => {
         createdAt: new Date().toISOString()
       };
 
-      // Real-world Features: Conflict checking
-      if (checkBookingConflict(booking)) {
+      // Final conflict check (in case something changed while confirming overnight booking)
+      const conflictCheck = checkBookingConflicts(booking);
+      
+      if (conflictCheck.hasConflict) {
+        const conflictMessage = getConflictMessage(conflictCheck);
         setMessage({ 
           type: 'error', 
-          content: 'This time slot is already booked. Please choose a different time or date.' 
+          content: conflictMessage
         });
         return;
       }
@@ -333,7 +447,7 @@ const BookingForm = ({ spaceId, spaceName }) => {
   };
 
   /**
-   * NEW: Handle confirmation of overnight booking
+   * Handle confirmation of overnight booking
    */
   const confirmOvernightBooking = () => {
     setShowOvernightConfirm(false);
@@ -341,7 +455,7 @@ const BookingForm = ({ spaceId, spaceName }) => {
   };
 
   /**
-   * NEW: Cancel overnight booking confirmation
+   * Cancel overnight booking confirmation
    */
   const cancelOvernightBooking = () => {
     setShowOvernightConfirm(false);
@@ -366,6 +480,11 @@ const BookingForm = ({ spaceId, spaceName }) => {
         ...prev,
         [name]: ''
       }));
+    }
+
+    // Clear messages when user changes form data
+    if (message.content) {
+      setMessage({ type: '', content: '' });
     }
   };
 
@@ -399,7 +518,7 @@ const BookingForm = ({ spaceId, spaceName }) => {
         </div>
       )}
 
-      {/* NEW: Overnight Booking Confirmation Modal */}
+      {/* Overnight Booking Confirmation Modal */}
       {showOvernightConfirm && pendingBooking && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-2xl p-6 max-w-md mx-4">
@@ -457,7 +576,17 @@ const BookingForm = ({ spaceId, spaceName }) => {
           message.type === 'error' ? 'message-error' : 
           message.type === 'info' ? 'message-info' : 'message-warning'
         }`}>
-          <p className="font-base font-medium">{message.content}</p>
+          <div className="font-base font-medium whitespace-pre-line">{message.content}</div>
+          {(message.type === 'error' && (message.content.includes('already have a booking') || message.content.includes('already booked'))) && (
+            <div className="mt-3 pt-3 border-t border-white border-opacity-20">
+              <button
+                onClick={() => navigate('/dashboard/my-bookings')}
+                className="text-sm underline hover:no-underline font-medium text-current"
+              >
+                View Your Bookings →
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -517,7 +646,7 @@ const BookingForm = ({ spaceId, spaceName }) => {
         </div>
         {errors.time && <p className="text-red-500 text-sm font-base">{errors.time}</p>}
         
-        {/* UPDATED: Booking Duration Preview with overnight indication */}
+        {/* Booking Duration Preview with overnight indication */}
         {formData.startTime && formData.endTime && formData.date && (
           <div className={`p-3 rounded-lg border ${
             isOvernightBooking(formData.startTime, formData.endTime) 
