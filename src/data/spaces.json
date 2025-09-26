@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "name": "The Study Nook",
+    "location": "Quezon City",
+    "price": 300,
+    "image": "image1.jpg",
+    "description": "A quiet and cozy space perfect for deep focus sessions. Equipped with soundproof pods and an extensive library for a productive day.",
+    "amenities": ["High-speed Wi-Fi", "Free Coffee & Tea", "Power Outlets at every seat", "Air-conditioned", "Printing Services"],
+    "hours": "9:00 AM - 9:00 PM",
+    "capacity": 50,
+    "rating": 4.8
+  },
+  {
+    "id": 2,
+    "name": "WorkHaven Makati",
+    "location": "Makati City",
+    "price": 500,
+    "image": "image2.jpg",
+    "description": "A professional co-working environment in the heart of the business district. Ideal for meetings, collaborations, and networking.",
+    "amenities": ["Fiber Internet", "Meeting Rooms", "Gourmet Pantry", "24/7 Access", "Ergonomic Chairs"],
+    "hours": "Open 24/7",
+    "capacity": 80,
+    "rating": 4.9
+  },
+  {
+    "id": 3,
+    "name": "Cebu Creative Hub",
+    "location": "Cebu City",
+    "price": 250,
+    "image": "image3.jpg",
+    "description": "A vibrant and artistic space designed to foster creativity and collaboration among Cebu's digital nomads and artists.",
+    "amenities": ["Community Events", "Art Supplies", "Fast Wi-Fi", "Pet-friendly", "Outdoor Garden"],
+    "hours": "10:00 AM - 7:00 PM",
+    "capacity": 30,
+    "rating": 4.7
+  },
+  {
+    "id": 4,
+    "name": "Silent Study Sanctum",
+    "location": "Manila",
+    "price": 350,
+    "image": "image4.jpg",
+    "description": "Absolute silence guaranteed for deep focus and concentration. Perfect for exam preparation and important projects.",
+    "amenities": ["Silent Zones", "Individual Pods", "High-speed Wi-Fi", "Library Access", "Study Lamps"],
+    "hours": "8:00 AM - 10:00 PM",
+    "capacity": 25,
+    "rating": 4.9
+  },
+  {
+    "id": 5,
+    "name": "Lunán",
+    "location": "Sta. Mesa, Manila",
+    "price": 50,
+    "image": "image5.jpg",
+    "description": "Stepping into Lunán greets you with its burst of color and welcoming staff. Affordable rates for students and non-students, plus free unlimited coffee and tea.",
+    "amenities": ["Student Rate Discounts", "Free Coffee & Tea", "Borrowable Materials", "Portable Monitor (Lunán+)", "Drafting Board"],
+    "hours": "7:00 AM - 11:00 PM",
+    "capacity": 60,
+    "rating": 4.6
+  },
+  {
+    "id": 6,
+    "name": "Studeo Spaces Study Hub",
+    "location": "Sampaloc, Manila",
+    "price": 250,
+    "image": "image6.jpg",
+    "description": "A convenient and collaborative workspace for students and professionals, with automated booking and private rooms for groups.",
+    "amenities": ["Automated Booking", "Free Pantry", "Personal Lockers", "Reclining Chairs", "Private Rooms"],
+    "hours": "Open 24/7",
+    "capacity": 100,
+    "rating": 4.7
+  },
+  {
+    "id": 7,
+    "name": "Mind Zone",
+    "location": "Recto, España & Tacloban",
+    "price": 50,
+    "image": "image7.jpg",
+    "description": "A café-like interior with affordable rates and zones for solo, group, and private meetings. Supports education through its 'Chair Me Up' initiative.",
+    "amenities": ["Me Zone", "Common Area", "CerebRoom", "Printing & Scanning", "Laptop Rentals"],
+    "hours": "8:00 AM - 10:00 PM",
+    "capacity": 70,
+    "rating": 4.8
+  },
+  {
+    "id": 8,
+    "name": "Just-In-Time Study Hub and Co-Working Space",
+    "location": "Quiapo, Manila",
+    "price": 80,
+    "image": "image8.jpg",
+    "description": "Warm study space for extended study sessions with affordable rates, free drinks, and flexible all-nighter promos.",
+    "amenities": ["Free Drinks", "Printing Services", "Outside Food Allowed", "All-Nighter Promo", "Comfortable Seating"],
+    "hours": "8:00 AM - 5:00 AM",
+    "capacity": 50,
+    "rating": 4.5
+  },
+  {
+    "id": 9,
+    "name": "HomeRoom Co-Working and Study Lounge",
+    "location": "Sampaloc, Manila",
+    "price": 80,
+    "image": "image9.jpg",
+    "description": "Community-inspired lounge with collaborative spaces, promos for early birds and night owls, and packages for longer stays.",
+    "amenities": ["Lockers", "Pantry Access", "Office Supplies", "Early Bird Promo", "Night Owl Promo"],
+    "hours": "9:00 AM - 6:00 AM",
+    "capacity": 75,
+    "rating": 4.6
+  },
+  {
+    "id": 10,
+    "name": "933 Creatives",
+    "location": "Sampaloc, Manila",
+    "price": 150,
+    "image": "image10.jpg",
+    "description": "An inclusive hub promoting productivity and community support, offering pet-friendly spaces and exclusive student discounts.",
+    "amenities": ["VIP Desks", "Shared Desks", "Squad Rooms", "Napping Area", "Student Discounts"],
+    "hours": "9:00 AM - 12:00 AM",
+    "capacity": 80,
+    "rating": 4.7
+  }
+]
